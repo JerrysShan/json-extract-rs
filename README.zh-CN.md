@@ -42,9 +42,9 @@ BigInt(getRaw(input, ['events', 0, 'id'])) // 9007199254740993n
 | Linux，glibc | x64、arm64 | Ubuntu 22.04 |
 | Linux，musl | x64、arm64 | 在对应架构的 Linux 主机上运行 Alpine 容器 |
 
-[CI 工作流](.github/workflows/native.yml) 在每个目标平台上用 Node.js 24 构建并运行测试，全部通过后同时生成独立 tarball 和按架构拆分的 npm 包。加载器根据当前 Node.js 进程选择对应文件。本次已在 macOS x64 实际运行，并完成 macOS arm64 交叉编译。其余目标的运行结果待 CI 验证。
+[CI 工作流](.github/workflows/native.yml) 在每个目标平台上用 Node.js 24 构建并运行测试，全部通过后同时生成独立 tarball 和按架构拆分的 npm 包。加载器根据当前 Node.js 进程选择对应文件。每个构建任务都会在目标平台运行测试，并验证平台包安装后可以正常使用。
 
-从源码构建需要 Node.js 24、Rust 1.88 或以上版本，以及本机链接器。在仓库根目录执行以下命令，默认构建当前平台的二进制。在 musl 上，请按工作流示例设置 `RUSTFLAGS="-C target-feature=-crt-static"`，并显式传入 Rust 编译目标。
+从源码构建需要 Node.js 24、Rust 1.88 或以上版本，以及本机链接器。在仓库根目录执行以下命令，默认构建当前平台的二进制。在 musl 上，请按工作流示例设置 `RUSTFLAGS="-C target-feature=-crt-static"`，并按 Alpine 步骤指定本机 Rust 工具链的目标三元组。
 
 ```sh
 npm ci

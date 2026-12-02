@@ -45,7 +45,11 @@ jobs:
           docker run --rm -v "$PWD:/work" -w /work -e RUSTFLAGS="-C target-feature=-crt-static" node:24-alpine sh -ec '
             apk add --no-cache build-base cargo rust
             npm ci
-            npm run build -- --target ${{ matrix.target }}
+            # Alpine Rust ships its standard library under the distro host triple.
+            host=$(rustc --print host-tuple)
+            cargo build --locked --release --target "$host"
+            mkdir -p native
+            cp "target/$host/release/libjson_extract_rs.so" "native/json_extract_rs.${{ matrix.abi }}.node"
             npm test
             npm run pack:npm -- ${{ matrix.abi }}
             npm run test:npm -- ${{ matrix.abi }}

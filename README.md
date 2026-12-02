@@ -42,9 +42,9 @@ BigInt(getRaw(input, ['events', 0, 'id'])) // 9007199254740993n
 | Linux, glibc | x64, arm64 | Ubuntu 22.04 |
 | Linux, musl | x64, arm64 | Alpine containers on matching Linux hosts |
 
-The [workflow](.github/workflows/native.yml) builds and tests each target with Node.js 24, then generates both the standalone archive and separate npm packages. The loader selects the binary for the running Node.js process. Local verification for this revision covers execution on macOS x64 and cross-compilation for macOS arm64. Runtime verification for the other targets is pending CI.
+The [workflow](.github/workflows/native.yml) builds and tests each target with Node.js 24, then generates both the standalone archive and separate npm packages. The loader selects the binary for the running Node.js process. Each matrix job exercises the addon and installs its packaged binary before uploading it.
 
-To build from a source checkout, use Node.js 24, Rust 1.88 or later, and a native linker. The local build produces the binary for the current host. Run these commands at the repository root. On musl, set `RUSTFLAGS="-C target-feature=-crt-static"` and pass the explicit Rust target as in the workflow.
+To build from a source checkout, use Node.js 24, Rust 1.88 or later, and a native linker. The local build produces the binary for the current host. Run these commands at the repository root. On musl, set `RUSTFLAGS="-C target-feature=-crt-static"` and use the installed Rust host triple as in the Alpine workflow step.
 
 ```sh
 npm ci
