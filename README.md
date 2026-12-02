@@ -66,6 +66,8 @@ The [release workspace](npm/package.json) contains nine packages under `npm/pack
 
 To inspect the npm archives locally, run `npm run pack:npm` with all eight binaries in `native/`. To preview a single target and the root, use e.g. `npm run pack:npm -- darwin-x64`. Archives and their integrity hashes are under `dist/npm/<version>/`. Plain `npm pack` still creates the standalone archive.
 
+To reuse a fully tested build for an existing version tag, manually run the workflow on `main` and supply its successful push run ID as `tested_run_id`. CI checks the repository, workflow and tagged commit before downloading those exact archives.
+
 If a publish fails partway, rerun the failed job with the same build artifacts. Identical published archives are skipped. A digest mismatch stops the release because npm package versions are immutable.
 
 ## Performance
