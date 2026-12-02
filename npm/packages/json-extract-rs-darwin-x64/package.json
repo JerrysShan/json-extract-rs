@@ -1,0 +1,23 @@
+{
+  "name": "json-extract-rs-darwin-x64",
+  "version": "0.1.0",
+  "description": "darwin-x64 native binding for json-extract-rs",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "main": "json_extract_rs.darwin-x64.node",
+  "files": [
+    "json_extract_rs.darwin-x64.node"
+  ],
+  "scripts": {
+    "prepack": "node ../../../scripts/prepare-npm.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JerrysShan/json-extract-rs.git",
+    "directory": "npm/packages/json-extract-rs-darwin-x64"
+  }
+}

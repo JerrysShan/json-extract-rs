@@ -1,0 +1,7 @@
+/native/
+/node_modules/
+/target/
+/dist/
+/npm/packages/*/*.node
+/npm/packages/json-extract-rs/index.*
+/npm/packages/json-extract-rs/README*.md

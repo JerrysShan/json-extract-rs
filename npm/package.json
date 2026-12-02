@@ -1,0 +1,7 @@
+{
+  "name": "json-extract-rs-release-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ]
+}

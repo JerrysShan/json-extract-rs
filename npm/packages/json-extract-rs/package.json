@@ -1,0 +1,31 @@
+{
+  "name": "json-extract-rs",
+  "version": "0.1.0",
+  "description": "Extract JSON values by path from UTF-8 Node.js Buffers.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "scripts": {
+    "prepack": "node ../../../scripts/prepare-npm.cjs"
+  },
+  "optionalDependencies": {
+    "json-extract-rs-darwin-x64": "0.1.0",
+    "json-extract-rs-darwin-arm64": "0.1.0",
+    "json-extract-rs-win32-x64-msvc": "0.1.0",
+    "json-extract-rs-win32-arm64-msvc": "0.1.0",
+    "json-extract-rs-linux-x64-gnu": "0.1.0",
+    "json-extract-rs-linux-x64-musl": "0.1.0",
+    "json-extract-rs-linux-arm64-gnu": "0.1.0",
+    "json-extract-rs-linux-arm64-musl": "0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JerrysShan/json-extract-rs.git",
+    "directory": "npm/packages/json-extract-rs"
+  }
+}

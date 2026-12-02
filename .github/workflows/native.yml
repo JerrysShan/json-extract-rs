@@ -1,0 +1,124 @@
+name: Build and test native packages
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15-intel, target: x86_64-apple-darwin, abi: darwin-x64 }
+          - { runner: macos-15, target: aarch64-apple-darwin, abi: darwin-arm64 }
+          - { runner: windows-2022, target: x86_64-pc-windows-msvc, abi: win32-x64-msvc }
+          - { runner: windows-11-arm, target: aarch64-pc-windows-msvc, abi: win32-arm64-msvc }
+          - { runner: ubuntu-22.04, target: x86_64-unknown-linux-gnu, abi: linux-x64-gnu }
+          - { runner: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, abi: linux-arm64-gnu }
+          - { runner: ubuntu-24.04, target: x86_64-unknown-linux-musl, abi: linux-x64-musl }
+          - { runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, abi: linux-arm64-musl }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: ${{ !endsWith(matrix.abi, '-musl') }}
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ !endsWith(matrix.abi, '-musl') }}
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build and test on host
+        if: ${{ !endsWith(matrix.abi, '-musl') }}
+        shell: bash
+        run: |
+          npm ci
+          npm run build -- --target ${{ matrix.target }}
+          npm test
+          npm run pack:npm -- ${{ matrix.abi }}
+          npm run test:npm -- ${{ matrix.abi }}
+      - name: Build and test in Alpine
+        if: endsWith(matrix.abi, '-musl')
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work -e RUSTFLAGS="-C target-feature=-crt-static" node:24-alpine sh -ec '
+            apk add --no-cache build-base cargo rust
+            npm ci
+            npm run build -- --target ${{ matrix.target }}
+            npm test
+            npm run pack:npm -- ${{ matrix.abi }}
+            npm run test:npm -- ${{ matrix.abi }}
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.abi }}
+          path: native/json_extract_rs.${{ matrix.abi }}.node
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: native
+          merge-multiple: true
+      - run: npm ci
+      - name: Pack standalone archive and verify installation
+        run: |
+          archive=$(npm pack --silent)
+          count=$(tar -tzf "$archive" | grep -Ec '^package/native/json_extract_rs[.].+[.]node$')
+          test "$count" -eq "$(node -p 'require("./package.json").napi.targets.length')"
+          install_dir=$(mktemp -d)
+          npm install --offline --prefix "$install_dir" "$PWD/$archive"
+          cd "$install_dir"
+          node -e "require('node:assert/strict').equal(require('json-extract-rs').get(Buffer.from('[42]'), [0]), 42)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: json-extract-rs
+          path: json-extract-rs-*.tgz
+          if-no-files-found: error
+      - name: Prepare npm packages and verify the Linux package pair
+        id: packages
+        run: |
+          npm run pack:npm
+          version=$(node -p 'require("./package.json").version')
+          packages="$PWD/dist/npm/$version/all"
+          echo "directory=$packages" >> "$GITHUB_OUTPUT"
+          install_dir=$(mktemp -d)
+          npm install --offline --no-audit --prefix "$install_dir" "$packages/json-extract-rs-$version.tgz" "$packages/json-extract-rs-linux-x64-gnu-$version.tgz"
+          cd "$install_dir"
+          node -e "require('node:assert/strict').equal(require('json-extract-rs').get(Buffer.from('[42]'), [0]), 42)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-packages
+          path: ${{ steps.packages.outputs.directory }}
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-22.04
+    concurrency:
+      group: npm-publish-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-packages
+          path: release
+      - name: Publish platform packages first, then the root
+        run: node scripts/publish-npm.cjs release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,0 +1,42 @@
+{
+  "name": "json-extract-rs",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "build": "napi build --release --platform --no-js --output-dir native",
+    "test": "node --test test.cjs",
+    "bench": "node bench.cjs",
+    "test:npm": "node scripts/test-npm.cjs",
+    "pack:npm": "node scripts/pack-npm.cjs",
+    "sync:npm-versions": "node scripts/sync-npm-versions.cjs"
+  },
+  "napi": {
+    "binaryName": "json_extract_rs",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-musl"
+    ]
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "3.11.1"
+  },
+  "description": "Extract JSON values by path from UTF-8 Node.js Buffers.",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "native/json_extract_rs.*.node",
+    "README.zh-CN.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JerrysShan/json-extract-rs.git"
+  }
+}

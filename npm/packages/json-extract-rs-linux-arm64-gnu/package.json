@@ -1,0 +1,26 @@
+{
+  "name": "json-extract-rs-linux-arm64-gnu",
+  "version": "0.1.0",
+  "description": "linux-arm64-gnu native binding for json-extract-rs",
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "main": "json_extract_rs.linux-arm64-gnu.node",
+  "files": [
+    "json_extract_rs.linux-arm64-gnu.node"
+  ],
+  "scripts": {
+    "prepack": "node ../../../scripts/prepare-npm.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JerrysShan/json-extract-rs.git",
+    "directory": "npm/packages/json-extract-rs-linux-arm64-gnu"
+  }
+}
